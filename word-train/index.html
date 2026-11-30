@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>環島單字列車</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 熱鬧、像童書的偵探冒險，鼓勵不責備
+   IDEA: 一張火車票＋偵探筆記本，每一站是一張待解的車票
+   PICTURE: 紅色小火車載著字母車廂穿過山丘
+   COLOUR and TYPE: 天空藍底、火車紅、向日葵黃點綴；Baloo 2 + Noto Sans TC
+   LAYOUT: 首頁火車場景→案件格；遊戲頁中文大字題卡置中，輸入框在下 */
+:root{color-scheme:light dark;
+--bg:light-dark(#e3f1ff,#10152b);--card:light-dark(#ffffff,#1d2442);--ink:light-dark(#1d2340,#eef1ff);
+--mute:light-dark(#5a6283,#a8b0d6);--red:#e4572e;--redd:light-dark(#b93a17,#ff8a63);--sun:#ffc914;
+--ok:light-dark(#11865a,#46d69a);--bad:light-dark(#c62839,#ff7182);--line:light-dark(#cfdcf0,#2e3760);--hill:light-dark(#9fd4a8,#24493a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Baloo 2","Noto Sans TC",sans-serif;line-height:1.1;margin:0;text-wrap:balance}
+button{font:inherit;cursor:pointer;border:0;border-radius:14px;min-height:44px;padding:8px 16px;color:inherit}
+button:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.top{display:flex;align-items:center;gap:8px;padding:10px max(4vw,12px);background:var(--red);color:#fff;position:sticky;top:0;z-index:5}
+.top h1{font-size:22px;flex:1;cursor:pointer}
+.top button{background:rgba(255,255,255,.18);color:#fff;padding:6px 12px;font-weight:700}
+.wrap{max-width:1000px;margin:0 auto;padding:18px max(4vw,14px) 60px}
+.hero{background:linear-gradient(light-dark(#bfe3ff,#1b2550),var(--bg));padding:0}
+.hero svg{display:block;width:100%;height:auto;max-height:300px}
+.hero .txt{max-width:1000px;margin:0 auto;padding:4px max(4vw,14px) 10px}
+.hero h2{font-size:clamp(32px,6vw,50px)}
+.story{background:var(--card);border-radius:18px;padding:16px 18px;border:2px dashed var(--line);margin:14px 0}
+.meter{height:14px;background:var(--line);border-radius:9px;overflow:hidden;margin:6px 0 2px}
+.meter i{display:block;height:100%;background:var(--sun)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:14px;margin-top:14px}
+.case{background:var(--card);text-align:left;padding:14px 16px;border-radius:18px;border:2px solid var(--line);display:grid;gap:4px;position:relative}
+.case b{font-size:19px}.case small{color:var(--mute)}
+.case.lock{opacity:.5}
+.case .no{font:800 15px "Baloo 2";color:var(--redd)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.btn{background:var(--red);color:#fff;font-weight:700}
+.btn2{background:var(--card);border:2px solid var(--line);font-weight:700}
+.stations{display:grid;gap:10px;margin-top:12px}
+.st{display:flex;align-items:center;gap:12px;background:var(--card);border:2px solid var(--line);text-align:left;padding:10px 14px}
+.st .n{flex:none;width:40px;height:40px;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center;font:800 18px "Baloo 2"}
+.st.lock{opacity:.45}.st .w{flex:1;font-family:"Baloo 2";font-size:18px}
+.stars{color:var(--sun);letter-spacing:2px;white-space:nowrap;font-size:20px}
+.puzzle{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;max-width:320px;margin:10px 0}
+.puzzle span{aspect-ratio:1;border-radius:8px;background:var(--line);display:grid;place-items:center;font:800 18px "Baloo 2";color:#fff}
+.puzzle span.on{background:var(--red)}
+.ticket{background:var(--card);border-radius:22px;padding:22px 20px;text-align:center;border:3px solid var(--red);position:relative;margin-top:12px;box-shadow:0 8px 0 light-dark(#f2b8a5,#4b1f17)}
+.ticket .meta{display:flex;justify-content:space-between;color:var(--mute);font-size:14px;gap:8px}
+.zh{font-size:clamp(34px,9vw,54px);font-weight:900;margin:14px 0 6px;line-height:1.2}
+.hint{font:800 26px "Baloo 2";letter-spacing:6px;color:var(--mute);min-height:38px}
+form{display:flex;gap:10px;margin-top:16px}
+input{flex:1;font:700 26px "Baloo 2",sans-serif;padding:8px 14px;border-radius:14px;border:3px solid var(--line);background:var(--bg);color:var(--ink);min-height:56px;text-align:center}
+.fb{margin-top:16px;border-radius:18px;padding:14px;display:none}
+.fb.show{display:block}.fb.ok{background:light-dark(#dcf7ea,#123a2b)}.fb.no{background:light-dark(#ffe1e4,#43161d)}
+.fb .big{font:800 clamp(34px,8vw,48px) "Baloo 2";line-height:1.1}
+.fb .say{font-weight:900;font-size:22px}
+.ok .say{color:var(--ok)}.no .say{color:var(--bad)}
+.yours s{color:var(--bad)}
+.d{color:var(--bad);text-decoration:underline 3px}
+.prog{height:10px;background:var(--line);border-radius:6px;overflow:hidden;margin-top:12px}.prog i{display:block;height:100%;background:var(--ok);transition:width .3s}
+.list{display:grid;gap:8px;margin-top:12px}
+.li{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:14px;padding:8px 12px}
+.li .en{font:800 20px "Baloo 2";flex:1}.li .c{color:var(--bad);font-size:14px;white-space:nowrap}
+.panel{background:var(--card);border-radius:18px;padding:16px;display:grid;gap:14px;margin-top:12px}
+.seg{display:flex;gap:8px;flex-wrap:wrap}.seg button{background:var(--bg);border:2px solid var(--line)}.seg button.on{background:var(--red);color:#fff;border-color:var(--red)}
+.note{color:var(--mute);font-size:14px}
+.pop{animation:pop .35s ease}@keyframes pop{0%{transform:scale(.92)}60%{transform:scale(1.04)}100%{transform:none}}
+.cover{position:relative;background:#10152b}
+.cover img{display:block;width:100%;height:clamp(220px,48vw,440px);object-fit:cover}
+.cover .ttl{position:absolute;left:0;right:0;bottom:0;padding:40px max(4vw,14px) 14px;background:linear-gradient(transparent,rgba(10,14,35,.85));color:#fff}
+.cover h2{font-size:clamp(32px,6vw,52px)}
+.meter{position:relative;overflow:visible;margin:30px 0 4px}.meter i{border-radius:9px}
+.meter img{position:absolute;top:-22px;height:34px;transform:translateX(-90%);transition:left .4s}
+.story.thief{display:flex;gap:12px;align-items:center}.story.thief img{width:min(130px,30%);flex:none}
+.case{padding:0;overflow:hidden}.case .tx{padding:10px 14px 14px;display:grid;gap:4px}
+.case .pic{position:relative}.case .pic img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}
+.case .pic .stp{position:absolute;right:6px;bottom:6px;width:64px;aspect-ratio:auto;transform:rotate(-12deg)}
+.banner{position:relative;border-radius:18px;overflow:hidden;margin-top:12px}
+.banner img.sc{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}
+.banner .stp{position:absolute;right:12px;bottom:12px;width:clamp(80px,22%,140px)}
+.puzzle span.on{background:var(--card) url(img/puzzle.webp) center/80% no-repeat;color:transparent}
+.face{position:absolute;top:-34px;left:14px;width:76px;height:76px;object-fit:contain;filter:drop-shadow(0 3px 2px rgba(0,0,0,.2))}
+.ticket{margin-top:46px}
+.win img{max-width:150px}
+.end{border-radius:18px;width:100%;display:block;margin:10px 0}
+.pop2{animation:stamp .5s ease}@keyframes stamp{0%{transform:scale(2) rotate(-30deg);opacity:0}100%{transform:rotate(-12deg);opacity:1}}
+@media(prefers-reduced-motion:reduce){.pop2{animation:none}.meter img{transition:none}}
+@media(prefers-reduced-motion:reduce){.pop{animation:none}.prog i{transition:none}}
+@media(max-width:600px){form{flex-direction:column}.top h1{font-size:19px}}
+</style>
+</head>
+<body>
+<header class="top"><h1 id="home">環島單字列車</h1><button id="wb">錯題本</button><button id="set">設定</button></header>
+<div id="app"></div>
+<script>
+{
+const DATA=["a (an)|一(個)", "a few|一些", "a little|一些", "a lot|許多", "able|能夠…的", "about|關於", "above|在…上方", "abroad|在國外", "across|在…對面", "actress|女演員", "afraid|害怕的", "after|在…之後", "afternoon|下午", "again|再一次", "age|年齡", "ago|以前", "agree|同意", "ahead|在前方", "air|空氣", "airplane|飛機", "airport|機場", "all|全部的", "almost|幾乎", "along|沿著", "already|已經", "also|也", "always|總是", "a.m.|上午", "America|美國", "American|美國人；美國的", "and|和", "angry|生氣的", "animal|動物", "another|另一個的", "answer|回答", "ant|螞蟻", "any|任何的", "anyone|任何人", "anything|任何事物", "apartment|公寓", "appear|出現", "apple|蘋果", "April|四月", "arm|手臂；武裝", "around|在…四周", "arrive|到達", "art|美術", "as|與…一樣", "ask|問", "at|在", "August|八月", "aunt|伯(叔)母", "autumn|秋天", "away|遠離", "baby|嬰兒", "back|在…後面", "bad|壞的", "badminton|羽毛球", "bag|袋子", "bake|烘烤", "bakery|麵包店", "balcony|陽台", "ball|球", "banana|香蕉", "band|樂團", "bank|銀行", "barbecue|烤肉", "baseball|棒球", "basket|籃子", "basketball|籃球", "bat|蝙蝠", "bath|洗澡", "bathroom|浴室", "be|是", "beach|海灘", "bean|豆", "bear|熊", "beautiful|美麗的", "because|因為", "become|變成", "bed|床", "bedroom|臥室", "bee|蜜蜂", "beef|牛肉", "before|在…之前", "begin|開始", "behind|在…後面", "believe|相信", "bell|鈴", "belong|屬於", "below|在…下方", "belt|皮帶", "bench|長椅", "beside|在…旁邊", "between|在…之間", "bike|腳踏車", "big|大的", "bird|鳥", "birthday|生日", "bite|咬", "black|黑色(的)", "blackboard|黑板", "blanket|毯子", "blind|瞎的", "block|街區", "blow|吹", "blue|藍色(的)", "boat|船", "body|身體", "boil|煮沸", "book|書", "bookstore|書店", "bored|感到厭煩的", "boring|無聊的", "born|出生", "borrow|借入", "boss|老闆", "both|兩者都", "bottle|瓶子", "bottom|底部", "bow|敬禮", "bowl|碗", "box|盒子", "boy|男孩", "bread|麵包", "break|打破", "breakfast|早餐", "bridge|橋", "bright|明亮的", "bring|帶來", "brother|兄弟", "brown|棕色(的)", "brush|刷", "bug|小蟲", "build|建造", "bun|小圓麵包", "burn|燃燒", "bus|公車", "business|生意", "businessman|商人", "busy|忙碌的", "but|但是", "butter|奶油", "butterfly|蝴蝶", "buy|買", "by|藉著", "cage|籠子", "cake|蛋糕", "call|打電話", "camera|照相機", "camp|露營", "can|能夠", "candle|蠟燭", "candy|糖果", "cap|(無邊)帽", "car|車子", "card|卡片", "care|關心", "careful|仔細的", "carry|攜帶", "case|情形", "castle|城堡", "cat|貓", "catch|趕上", "celebrate|慶祝", "cell phone|手機", "cent|一分錢", "center|中心", "centimeter|公分", "chair|椅子", "chalk|粉筆", "chance|機會", "change|交換；零錢", "cheap|便宜的", "cheat|欺騙", "check|檢查", "cheer|歡呼", "cheese|乳酪", "chess|西洋棋", "chicken|雞肉", "child|小孩", "China|中國", "Chinese|中國人；中文", "chocolate|巧克力", "choose|選擇", "chopsticks|筷子", "Christmas|聖誕節", "church|教堂", "circle|圓圈", "city|城市", "clap|拍手", "class|班級", "classmate|同班同學", "classroom|教室", "clean|打掃", "clear|清楚的", "clerk|店員", "climb|爬", "clock|時鐘", "close|關上", "clothes|衣服", "cloudy|多雲的", "club|社團", "coat|大衣", "coffee|咖啡", "Coke|可樂", "cold|寒冷的", "collect|收集", "color|顏色", "come|來", "comb|梳子", "comfortable|舒適的", "comic|連環漫畫", "common|共同的", "computer|電腦", "convenient|方便的", "cook|煮飯", "cookie|餅乾", "cool|涼爽的", "copy|抄寫；複製", "corner|角落", "correct|正確的", "cost|價值", "couch|沙發", "count|計算", "country|鄉村", "course|課程", "cousin|堂、表兄弟姊妹", "cover|覆蓋；封面", "cow|母牛", "cowboy|牛仔", "crazy|瘋狂的", "cross|越過", "cry|哭", "cup|茶杯", "cut|切", "cute|可愛的", "dance|跳舞", "dangerous|危險的", "dark|黑暗的", "date|日期", "daughter|女兒", "day|日子", "dead|死的", "dear|親愛的", "December|十二月", "decide|決定", "delicious|美味的", "dentist|牙醫", "department store|百貨公司", "desk|書桌", "dictionary|字典", "die|死掉", "different|不同的", "difficult|困難的", "dig|挖掘", "dining room|飯廳", "dinner|晚餐", "dirty|骯髒的", "dish|盤子；菜餚", "do|做", "doctor|醫生", "dodge ball|躲避球", "dog|狗", "doll|洋娃娃", "dollar|元", "door|門", "dot|點", "down|向下", "dozen|一打", "dragon|龍", "draw|畫", "drawer|抽屜", "dream|做夢", "dress|洋裝", "drink|喝", "drive|駕駛", "driver|駕駛人", "drop|掉落", "drum|鼓", "dry|乾的", "duck|鴨", "dumpling|餃子", "during|在…期間", "each|每一(的)", "ear|耳朵", "early|早的", "earth|地球", "east|東方", "Easter|復活節", "easy|容易的", "eat|吃", "egg|蛋", "eight|八", "eighteen|十八", "eighth|第八", "eighty|八十", "either|也不", "elementary school|小學", "elephant|大象", "eleven|十一", "eleventh|第十一(的)", "else|其他的", "e-mail|電子郵件", "end|結束", "engineer|工程師", "English|英語", "enjoy|喜愛", "enough|足夠的", "enter|進入", "envelope|信封", "eraser|橡皮擦", "eve|前夕", "even|甚至", "evening|傍晚", "ever|曾經", "every|每一個(的)", "everyone / everybody|每一個人", "everything|每件事", "example|例子", "excellent|極好的", "except|除了…之外", "excited|感到興奮的", "exciting|令人興奮的", "excuse|原諒", "exercise|運動", "expensive|昂貴的", "experience|經驗", "eye|眼睛", "face|臉孔；面對", "fact|事實", "factory|工廠", "fail|失敗", "fall|秋天", "family|家庭", "famous|有名的", "fan|扇子；擁護者", "far|遠的", "farm|農田", "farmer|農夫", "fast|快的", "fat|胖的", "father|父親", "favorite|最喜愛的", "February|二月", "feed|餵", "feel|覺得", "festival|節慶", "fever|發燒", "few|少數的", "fifteen|十五", "fifteenth|第十五(的)", "fifth|第五(的)", "fifty|五十", "fight|打架", "fill|裝滿", "finally|最後", "find|找到", "fine|很好的", "finger|手指", "finish|完成", "fire|火焰", "first|第一(的)", "fish|魚", "fisherman|漁夫", "five|五", "fix|修理", "floor|地板", "flower|花朵", "flute|笛", "fly|飛", "follow|跟隨", "food|食物", "foot|腳", "for|為了", "foreign|外國的", "foreigner|外國人", "forget|忘記", "fork|叉子", "forty|四十", "four|四", "fourteen|十四", "fourteenth|第十四(的)", "fourth|第四(的)", "fox|狐狸", "free|空閒的；免費", "French fries|炸薯條", "fresh|新鮮的", "Friday|星期五", "friend|朋友", "friendly|友善的", "frisbee|飛盤", "frog|青蛙", "from|從", "front|前面", "fruit|水果", "fry|油炸", "full|滿的", "fun|樂趣", "funny|好笑的", "future|未來", "game|比賽；遊戲", "garbage|垃圾", "garden|花園", "gas|瓦斯", "gate|大門", "get|得到", "ghost|鬼", "giant|巨大的；巨人", "gift|禮物", "girl|女孩", "give|給予", "glad|高興的", "glass|玻璃；玻璃杯", "glasses|眼鏡", "glove|手套", "glue|膠水", "go|去", "goat|山羊", "good|好的", "goodbye|再見", "goose|鵝", "grade|成績；年級", "gram|公克", "grandfather|祖父", "grandmother|祖母", "grape|葡萄", "grass|草", "gray|灰色的", "great|很棒的", "green|綠色(的)", "ground|地面", "group|團體", "grow|種植", "guava|番石榴", "guess|猜想", "guitar|吉他", "guy|傢伙", "gym|體育館", "habit|習慣", "hair|頭髮", "half|一半", "Halloween|萬聖節", "ham|火腿", "hamburger|漢堡", "hand|手", "handsome|英俊的", "hang|懸掛", "happen|發生", "happy|快樂的", "hard|困難的；硬的", "hard-working|努力工作的", "hat|帽子", "hate|討厭", "have|有", "he|他", "head|頭", "headache|頭痛", "health|健康", "healthy|健康的", "hear|聽", "heart|心", "heat|熱度；加熱", "heavy|重的", "hello|喂；哈囉", "help|幫忙", "helpful|有幫助的", "hen|母雞", "here|這裡", "hey|嘿", "hi|嗨", "hide|隱藏", "high|高的", "hike|徒步旅行", "hill|小山", "hippo|河馬", "history|歷史", "hit|打擊", "hobby|嗜好", "hold|拿著", "holiday|假日", "home|家", "homework|家庭作業", "honest|誠實的", "honey|蜂蜜", "hop|(單腳)跳", "hope|希望", "horse|馬", "hospital|醫院", "hot|熱的", "hot dog|熱狗", "hotel|旅館", "hour|小時", "house|房屋", "housewife|家庭主婦", "how|如何", "however|然而", "hundred|百", "hungry|飢餓的", "hunt|打獵", "hurry|趕忙", "hurt|受傷；疼痛", "husband|丈夫", "I|我", "ice|冰", "ice cream|冰淇淋", "idea|主意", "if|如果", "important|重要的", "in|在…裡面", "insect|昆蟲", "inside|在…內部", "interest|使…感興趣", "interested|感興趣的", "interesting|有趣的", "interview|訪問；面試", "Internet|網路", "into|到…之內", "invite|邀請", "island|島嶼", "it|它", "jacket|夾克", "January|一月", "jeans|牛仔褲", "job|工作", "jog|慢跑", "join|加入", "joy|歡樂", "juice|果汁", "July|七月", "jump|跳躍", "June|六月", "junior high school|國中", "just|只是；剛才", "kangaroo|袋鼠", "keep|保持", "key|鑰匙", "kick|踢", "kid|小孩", "kill|殺", "kilo(gram)|公斤", "kind|種類", "king|國王", "kiss|吻", "kitchen|廚房", "kite|風箏", "knee|膝蓋", "knife|刀子", "knock|敲", "know|知道", "knowledge|知識", "koala|無尾熊", "lake|湖", "lamp|燈", "land|土地", "language|語言", "lantern|燈籠", "large|大的", "last|最後的", "late|晚的", "later|稍後", "laugh|笑", "lawyer|律師", "lazy|懶惰的", "lead|引導", "leader|領導者", "learn|學習", "least|最少(的)", "leave|離開", "left|左邊", "leg|腿", "lemon|檸檬", "lend|借出", "less|較少的", "lesson|課", "let|讓", "letter|信", "lettuce|萵苣", "library|圖書館", "lid|蓋子", "lie|說謊", "life|生活", "light|燈光；輕的", "like|喜歡", "line|隊伍；線條", "lion|獅子", "lip|嘴唇", "list|表；名單", "listen|聽", "little|小的", "live|住", "living room|客廳", "lonely|寂寞的", "long|長的", "look|看", "lose|遺失", "loud|大聲的", "love|喜愛", "lovely|可愛的", "low|低的", "lucky|幸運的", "lunch|午餐", "machine|機器", "mad|瘋狂的", "magic|魔術；神奇的", "mail|信件", "mailman|郵差", "make|製作", "man|男人", "many|許多的", "map|地圖", "March|三月", "mark|做記號", "marker|簽字筆", "market|市場", "married|已婚的", "mask|面具", "mat|墊子", "math|數學", "matter|事情", "may|可能", "May|五月", "maybe|也許", "meal|一餐", "mean|意指", "meat|肉", "medicine|藥", "medium|中號(的)", "meet|遇見", "meeting|會議", "menu|菜單", "mile|英里", "milk|牛奶", "million|百萬", "mind|介意", "minute|分鐘", "Miss|小姐", "miss|想念", "mistake|錯誤", "modern|現代化的", "moment|片刻", "Monday|星期一", "money|錢", "monkey|猴子", "month|月份", "moon|月亮", "mop|拖地", "more|更多的", "morning|早上", "most|大部分的", "mother|母親", "motorcycle|機車", "mountain|山", "mouse|老鼠", "mouth|嘴巴", "move|移動", "movie|電影", "Mr.|先生", "Mrs.|太太", "MRT|捷運", "Ms.|女士", "much|許多(不可數)", "mud|泥巴", "museum|博物館", "music|音樂", "must|必須", "nail|釘子", "name|名字", "national|國家的", "near|在…附近", "neck|脖子", "need|需要", "neighbor|鄰居", "never|從不", "new|新的", "news|消息；新聞", "next|下一個", "nice|好的", "night|晚上", "nine|九", "nineteen|十九", "nineteenth|第十九", "ninety|九十", "ninth|第九", "no|沒有；不是", "nobody|沒有人", "nod|點頭", "noise|噪音", "noodle|麵條", "noon|中午", "north|北方", "nose|鼻子", "not|不；不是", "note|筆記", "notebook|筆記本", "nothing|沒東西；沒事", "notice|注意到", "November|十一月", "now|現在", "number|號碼", "nurse|護士", "o'clock|點鐘", "October|十月", "of|…的", "off|自…離開", "office|辦公室", "officer|官員", "often|時常", "oil|油", "OK|可以", "old|老的", "on|在…上面", "once|一次", "one|一", "only|只有", "open|打開", "or|或", "orange|柳橙", "order|點餐；秩序", "other|其他的", "out|在外", "outside|在…外部", "over|結束", "own|自己的", "ox|公牛", "pack|包", "package|包裹", "page|頁", "paint|繪畫", "pair|一雙", "pants|長褲", "papaya|木瓜", "paper|紙", "parent(s)|父(母)親", "park|公園", "part|部分", "party|派對", "pass|通過", "past|經過", "paste|黏貼；漿糊", "pay|付錢", "PE (physical education)|體育", "peach|桃子", "pear|梨子", "pen|筆", "pencil|鉛筆", "people|人們", "perhaps|或許", "person|人", "pet|寵物", "photo|相片", "piano|鋼琴", "pick|撿拾", "picnic|野餐", "picture|圖片；照片", "pie|派", "piece|片", "pig|豬", "pin|大頭針", "pink|粉紅色(的)", "pipe|管", "pizza|披薩", "place|地方", "plan|計畫", "planet|行星", "plant|植物", "plate|盤子", "play|玩", "player|球員；玩家", "playground|操場", "pleasure|樂趣", "please|請", "p.m.|下午", "pocket|口袋", "point|指著；得分", "police|警察", "polite|有禮貌的", "pond|池塘", "pool|游泳池", "poor|貧困的；可憐的", "popcorn|爆米花", "popular|受歡迎的", "pork|豬肉", "possible|可能的", "post office|郵局", "postcard|明信片", "pot|鍋子；壺", "pound|磅", "practice|練習", "pray|祈禱", "prepare|準備", "present|禮物", "pretty|漂亮的", "price|價格", "princess|公主", "prize|獎品", "problem|問題", "program|節目", "proud|驕傲的", "public|公眾的", "pull|拉", "pumpkin|南瓜", "purple|紫色的", "push|推", "put|放", "quarter|四分之一；15分鐘", "queen|皇后", "question|問題", "quick|迅速的", "quiet|安靜的", "quite|相當", "quiz|小考", "rabbit|兔子", "race|賽跑", "radio|收音機", "railroad|鐵路", "rain|下雨", "rainbow|彩虹", "rainy|下雨的", "raise|舉起；養育", "rat|(大)老鼠", "read|讀", "ready|準備好的", "real|真的", "really|真地", "recorder|錄音機", "red|紅色(的)", "refrigerator|冰箱", "remember|記得", "repeat|重複", "reporter|記者", "rest|休息", "restaurant|餐館", "restroom|洗手間", "rice|米飯", "rich|有錢的", "ride|騎", "right|右邊", "ring|戒指", "river|河", "road|道路", "robot|機器人", "ROC|中華民國", "rock|岩石", "roll|滾", "room|房間", "roller-blade|溜冰", "rope|繩子", "rose|玫瑰", "round|圓形的", "row|划(船)", "rule|規則", "ruler|尺", "run|跑", "sad|悲傷的", "safe|安全的", "sail|航行", "salad|沙拉", "sale|出售", "salesman|推銷員", "salt|鹽", "same|相同的", "sandwich|三明治", "Saturday|星期六", "sacred|神聖的", "save|節省；挽救", "say|說", "school|學校", "science|科學", "scooter|速克達機車", "screen|螢幕", "sea|海", "season|季節", "seat|座位", "second|第二(的)", "secretary|秘書", "see|看", "seed|種子", "seesaw|蹺蹺板", "seldom|很少", "sell|賣", "send|寄", "senior high school|高中", "sentence|句子", "September|九月", "serious|嚴重的", "TV|電視機", "seven|七", "seventeen|十七", "seventeenth|第十七(的)", "seventh|第七(的)", "seventy|七十", "several|幾個的", "shake|搖動", "shall|將會", "shape|形狀", "share|分享", "shark|鯊魚", "she|她", "sheep|綿羊", "ship|船", "shirt|襯衫", "shoe(s)|鞋子", "shop|商店", "shopkeeper|店主", "short|短的", "shorts|短褲", "should|應該", "shoulder|肩膀", "shout|喊叫", "show|表演；指示", "shy|害羞的", "sick|生病的", "side|旁邊", "sidewalk|人行道", "sight|視力", "sign|標誌", "simple|簡單的", "since|自從", "sing|唱歌", "singer|歌手", "sir|先生", "sister|姊妹", "sit|坐", "six|六", "sixteen|十六", "sixteenth|第十六(的)", "sixth|第六(的)", "sixty|六十", "size|尺寸", "skate|溜冰", "skirt|裙子", "sky|天空", "sleep|睡覺", "slide|滑動；溜滑梯", "slim|苗條的", "slow|慢的", "small|小的", "smart|聰明的", "smell|聞起來", "smile|微笑", "smoke|煙霧；抽菸", "snack|點心", "snake|蛇", "snow|下雪", "snowman|雪人", "snowy|下雪的", "so|如此地", "soccer|足球", "socks|襪子", "sofa|沙發", "soldier|軍人", "some|一些", "someone|某人", "something|某事", "sometimes|有時候", "somewhere|某處", "son|兒子", "song|歌曲", "soon|不久", "sore|疼痛的", "sorry|抱歉(的)", "sound|聲音", "soup|湯", "south|南方", "space|空間", "spaghetti|義大利麵", "speak|說", "special|特別的", "spell|拼字", "spend|花(錢、時間)", "spider|蜘蛛", "spoon|湯匙", "sport|運動", "spring|春天", "square|正方形的", "stairs|樓梯", "stamp|郵票", "stand|站立", "star|星星", "start|開始", "station|車站", "stay|停留", "steak|(牛)排", "still|仍然", "stomach|胃", "stop|停", "store|商店", "straight|直的", "story|故事", "strange|奇怪的", "stranger|陌生人", "strawberry|草莓", "street|街道", "strong|強壯的", "student|學生", "study|研讀", "stupid|笨的", "subject|科目", "successful|成功的", "sugar|糖", "summer|夏天", "sun|太陽", "Sunday|星期日", "sunny|晴朗的", "supermarket|超級市場", "sure|確定的", "surf|衝浪", "surprise|使…驚訝", "surprised|感到驚訝的", "sweater|毛衣", "sweet|甜的", "swim|游泳", "swing|鞦韆", "table|桌子", "tail|尾巴", "Taiwan|臺灣", "take|拿", "talk|說話", "tall|高的", "tape|錄音帶", "taste|品嚐", "taxi|計程車", "tea|茶", "teach|教導", "teacher|教師", "team|團隊", "teenager|青少年", "telephone|電話", "television|電視", "tell|告訴", "temple|寺廟", "ten|十", "tennis|網球", "tenth|第十(的)", "terrible|可怕的", "test|考試", "than|比…", "thank|謝謝", "that|那個", "the|這；那", "theater|戲院", "then|那時", "there|那裡", "these|這些", "they|他們", "thick|厚的", "thin|瘦的", "thing|事情", "think|想", "third|第三(的)", "thirsty|口渴的", "thirteen|十三", "thirteenth|第十三(的)", "thirty|三十", "this|這個", "throat|喉嚨", "throw|丟", "those|那些", "though|雖然", "thousand|千", "three|三", "Thursday|星期四", "ticket|票", "tidy|整潔的", "tiger|老虎", "tie|領帶", "time|時間", "tired|疲倦的", "to|到", "toast|土司", "today|今天", "toe|腳趾", "together|一起", "tomato|番茄", "tomorrow|明天", "tonight|今晚", "too|也；太", "tooth|牙齒", "top|頂端", "total|總計", "touch|碰觸", "towel|毛巾", "town|城鎮", "toy|玩具", "traffic|交通", "train|火車", "trash|垃圾", "treat|請客；對待", "tree|樹", "trick|惡作劇", "trip|(短程)旅行", "trouble|麻煩", "truck|卡車", "true|真實的", "try|嘗試", "T-shirt|T恤", "tub|浴缸", "Tuesday|星期二", "turkey|火雞", "turn|轉動；轉彎", "turtle|烏龜", "twelfth|第十二(的)", "twelve|十二", "twenty|二十", "twentieth|第二十(的)", "twice|兩次", "two|二", "type|打字", "typhoon|颱風", "umbrella|雨傘", "uncle|伯(叔)", "under|在…之下", "understand|了解", "unhappy|不快樂的", "uniform|制服", "until|直到", "up|向上", "USA|美國", "use|使用", "useful|有用的", "usually|通常", "vacation|假期", "vegetable|蔬菜", "very|非常", "vest|背心", "video|錄影帶", "violin|小提琴", "visit|參觀", "voice|聲音", "wait|等待", "waiter|男服務生", "waitress|女服務生", "wake|醒來", "walk|走路", "wall|牆壁", "wallet|皮夾", "want|想要", "warm|溫暖的", "wash|清洗", "watch|看", "water|水", "watermelon|西瓜", "wave|波浪", "way|道路；方法", "we|我們", "weak|弱的", "wear|穿", "weather|天氣", "Wednesday|星期三", "week|星期", "weekend|週末", "welcome|受歡迎的", "well|好地", "west|西方", "wet|濕的", "whale|鯨魚", "what|什麼", "when|何時", "where|何處", "whether|是否", "which|哪一個", "white|白色(的)", "who|誰", "whose|誰的", "why|為什麼", "wife|妻子", "will|將會", "win|贏", "wind|風", "window|窗戶", "windy|多風的", "winter|冬天", "wise|明智的", "wish|祝福", "with|和", "without|沒有", "woman|女人", "wonderful|極好的", "word|字", "work|工作", "workbook|作業本", "worker|工人", "world|世界", "worry|擔心", "write|寫", "writer|作家", "wrong|錯誤的", "yard|庭院", "year|年", "yellow|黃色(的)", "yes|是", "yesterday|昨天", "yet|尚未", "you|你(們)", "young|年輕的", "yummy|好吃的", "zebra|斑馬", "zero|零", "zoo|動物園"];
+const W=DATA.map(s=>{const p=s.split('|');return{en:p[0],zh:p[1]}});
+const ZC={};W.forEach(w=>ZC[w.zh]=(ZC[w.zh]||0)+1);
+const CASES=[
+{t:'機場失竊案',i:'機場的看板全變成空白，飛機都起飛不了！地上有一張黑色名片：「單字是我的了——怪盜X」。快把字找回來！',o:'看板重新亮起，飛機起飛了！你在登機門撿到一根黑色羽毛，羽毛上寫著：「書店見」。'},
+{t:'城堡燭光之謎',i:'書店老闆說，有個黑影抱著一堆書跑進了山上的古城堡，城堡裡一閃一閃點著蠟燭……',o:'蠟燭旁留了一張紙條，上面畫著一條龍和一棟百貨公司。'},
+{t:'百貨公司玩具部的龍',i:'百貨公司的玩具部裡，一隻彩色大龍玩具橫衝直撞，到處都是腳印！',o:'原來大龍是怪盜的機器玩具，肚子裡藏著一張農場地圖。'},
+{t:'狐狸農場',i:'農場的動物突然都不會叫了。農夫說，晚上有一隻狐狸在田裡偷偷翻東西。',o:'狐狸嘴裡叼著一張卡片：「萬聖節派對邀請函」。'},
+{t:'萬聖節幽靈',i:'萬聖節晚上，花園裡飄著一個白色幽靈，它每飄過一處，那裡的字就消失！',o:'幽靈其實是披著床單的怪盜助手。他投降說：「老大躲在圖書館島！」'},
+{t:'圖書館之島',i:'搭船來到小島，圖書館裡每本書都變成白紙。只有一盞燈籠還亮著。',o:'燈籠的光照出一行字：「博物館見，小偵探。」'},
+{t:'博物館的面具',i:'博物館最珍貴的魔法面具被偷了！館長急得團團轉。',o:'面具盒子裡留下一張捷運票，終點站寫著：皇宮。'},
+{t:'公主的獎品',i:'皇宮裡，公主的比賽獎盃被掉包成假的了！警察正在問每個人話。',o:'公主說她看見一個戴面具的人，沿著彩虹鐵路逃走了！'},
+{t:'彩虹鐵路的機器人',i:'彩虹鐵路的橋邊站著一個機器人，不讓列車過橋。',o:'你修好了機器人，它的螢幕顯示：「主人在一艘船上。」'},
+{t:'船上的陌生人',i:'大船上有一個戴尖帽子的陌生人，一直躲在木桶後面。',o:'陌生人跳上小船逃走，掉下一張臺灣地圖，一間寺廟被圈了起來。'},
+{t:'臺灣寺廟的車票',i:'回到臺灣！寺廟的籤詩上一個字都沒有了。',o:'廟公給你一張火車票，終點寫著：動物園。最後一戰要來了！'},
+{t:'動物園大結局',i:'颱風夜，動物園裡傳來翻書的聲音……怪盜X就在這裡！',o:'怪盜X脫下面具——竟然是一隻斑馬！牠說：「我只是想要有人陪我讀故事……」你把 1200 個單字全部還給世界，還跟斑馬成了好朋友。恭喜你成為「單字大偵探」！'}];
+const KEY='wordtrain-v1';
+let S={st:{},wrong:{},times:2,rate:.8,all:false,seen:{}};
+try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const app=document.getElementById('app');
+const norm=s=>s.toLowerCase().replace(/[^a-z]/g,'');
+function variants(en){const v=[en];
+  if(en.includes('/'))v.push(...en.split('/').map(x=>x.trim()));
+  let m=en.match(/^(.+?)\s\((.+)\)$/);if(m)v.push(m[1],m[2]);
+  m=en.match(/^(.*\w)\((\w+)\)$/);if(m)v.push(m[1],m[1]+m[2]);
+  return new Set(v.map(norm))}
+const SAY={'PE (physical education)':'P.E.','MRT':'M.R.T.','ROC':'R.O.C.','USA':'U.S.A.','a.m.':'A.M.','p.m.':'P.M.','a (an)':'a'};
+function sayText(en){if(SAY[en])return SAY[en];return en.replace(/(\w)\((\w+)\)/,'$1$2').replace(/\s*\(.*?\)/g,'').replace(/\s*\/\s*/g,', ')}
+let voice=null;
+function pickVoice(){if(!('speechSynthesis'in window))return;const vs=speechSynthesis.getVoices();
+  voice=vs.find(v=>/en[-_]US/i.test(v.lang)&&/Samantha|Google US|Jenny|Aria|Ava/i.test(v.name))||vs.find(v=>/en[-_]US/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null}
+if('speechSynthesis'in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
+function speak(en,times){if(!('speechSynthesis'in window))return false;
+  try{speechSynthesis.cancel()}catch(e){}
+  const t=sayText(en),n=times||S.times;
+  setTimeout(()=>{for(let k=0;k<n;k++){const u=new SpeechSynthesisUtterance(t);u.lang='en-US';if(voice)u.voice=voice;u.rate=S.rate;speechSynthesis.speak(u)}},80);return true}
+const done=k=>!!S.st[k];
+const open=k=>S.all||k===0||done(k-1);
+const starStr=n=>'★'.repeat(n)+'☆'.repeat(3-n);
+const learned=()=>Object.keys(S.st).length*10;
+const caseDone=c=>{for(let s=0;s<10;s++)if(!done(c*10+s))return false;return true};
+function home(){
+  const n=learned();
+  app.innerHTML=`<section class="cover"><img src="img/cover.webp" alt="小偵探搭著紅色列車，遠方山丘上站著怪盜 X"><div class="ttl"><h2>追捕怪盜 X</h2>
+  <div class="meter" aria-label="進度"><i style="width:${n/12}%"></i><img src="img/train.webp" alt="" style="left:${Math.max(n/12,9)}%"></div><div>已找回 ${n} / 1200 個單字</div></div></section>
+  <div class="wrap"><div class="story thief"><img src="img/thief_run.webp" alt="怪盜 X"><div>怪盜 X 偷走了全世界的英文單字！沒有單字，飛機不會飛、蛋糕也不甜了。小偵探，搭上環島單字列車，看中文、寫出英文，一站一站把 1200 個單字找回來吧！每過一站就能拿到一片線索拼圖，拼滿 10 片就能破一個案子。</div></div>
+  <div class="grid">${CASES.map((c,i)=>{const lk=!open(i*10);let d=0;for(let s=0;s<10;s++)if(done(i*10+s))d++;
+   return `<button class="case${lk?' lock':''}" data-c="${i}"><span class="pic"><img src="img/case${String(i+1).padStart(2,'0')}.webp" alt="" loading="lazy">${d===10?'<img class="stp" src="img/stamp.webp" alt="已破案">':''}</span><span class="tx"><span class="no">第 ${i+1} 案 · ${i*100+1}–${i*100+100}</span><b>${c.t}</b><small>${esc(W[i*100].en)} ～ ${esc(W[i*100+99].en)}</small><small>${lk?'還沒開放':(d===10?'已破案！':'線索 '+d+' / 10')}</small></span></button>`}).join('')}</div></div>`;
+  app.querySelectorAll('.case').forEach(b=>b.onclick=()=>{const c=+b.dataset.c;if(open(c*10))caseView(c)});
+  scrollTo(0,0);
+}
+function caseView(c){
+  const C=CASES[c],solved=caseDone(c);
+  app.innerHTML=`<div class="wrap"><button class="btn2" id="bk">← 回到地圖</button>
+  <h2 style="font-size:clamp(30px,6vw,44px);margin-top:14px">第 ${c+1} 案：${C.t}</h2>
+  <div class="banner"><img class="sc" src="img/case${String(c+1).padStart(2,'0')}.webp" alt="${C.t}">${solved?'<img class="stp pop2" src="img/stamp.webp" alt="已破案">':''}</div>
+  <div class="story">${C.i}</div>
+  <div class="puzzle">${Array.from({length:10},(_,s)=>`<span class="${done(c*10+s)?'on':''}">${done(c*10+s)?s+1:''}</span>`).join('')}</div>
+  ${solved?`<div class="story pop" style="border-color:var(--sun)"><b>破案了！</b> ${C.o}${c===11?'<img class="end" src="img/ending.webp" alt="怪盜脫下面具，原來是一隻斑馬"><div class="row win" style="justify-content:center"><img src="img/medal.webp" alt="單字大偵探勳章"></div>':''}</div>`:''}
+  <div class="stations">${Array.from({length:10},(_,s)=>{const k=c*10+s,a=k*10,lk=!open(k);
+   return `<button class="st${lk?' lock':''}" data-k="${k}"><span class="n">${s+1}</span><span class="w">${esc(W[a].en)} ～ ${esc(W[a+9].en)}<br><small class="note">第 ${a+1}–${a+10} 字${lk?' · 還沒開放':''}</small></span><span class="stars">${done(k)?starStr(S.st[k]):''}</span></button>`}).join('')}</div></div>`;
+  document.getElementById('bk').onclick=home;
+  app.querySelectorAll('.st').forEach(b=>b.onclick=()=>{const k=+b.dataset.k;if(open(k))start('st',k)});
+  scrollTo(0,0);
+}
+let P=null;
+function start(mode,k){
+  let q;
+  if(mode==='st')q=Array.from({length:10},(_,i)=>k*10+i);
+  else q=Object.keys(S.wrong).map(Number).sort((a,b)=>S.wrong[b]-S.wrong[a]).slice(0,20);
+  if(!q.length)return wrongbook();
+  P={mode,k,q,total:q.length,right:0,miss:0,cur:null,ans:false,hint:false};
+  app.innerHTML=`<div class="wrap" style="max-width:720px"><button class="btn2" id="bk">← 離開</button>
+  <div class="prog"><i id="pg" style="width:0"></i></div>
+  <div class="ticket"><img class="face" id="face" src="img/det_think.webp" alt=""><div class="meta" style="padding-left:84px"><span id="where"></span><span id="cnt"></span></div>
+  <div class="zh" id="zh"></div><div class="hint" id="hint"></div>
+  <form id="f"><input id="ans" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" placeholder="寫出英文" aria-label="寫出英文單字"><button class="btn" id="go">送出</button></form>
+  <div class="row" style="justify-content:center;margin-top:10px"><button class="btn2" id="hb">提示</button><button class="btn2" id="sk">不會，看答案</button></div>
+  <div class="fb" id="fb"></div></div></div>`;
+  document.getElementById('bk').onclick=()=>P.mode==='st'?caseView(Math.floor(P.k/10)):wrongbook();
+  document.getElementById('f').onsubmit=e=>{e.preventDefault();P.ans?next():check(false)};
+  document.getElementById('hb').onclick=()=>{if(P.ans)return;P.hint=true;showHint()};
+  document.getElementById('sk').onclick=()=>{if(!P.ans)check(true)};
+  next();
+}
+function showHint(){const en=W[P.cur].en;let first=true;
+  document.getElementById('hint').textContent=sayText(en).split('').map(ch=>/[a-z]/i.test(ch)?(first?(first=false,ch):'_'):ch===' '?'  ':ch).join(' ')}
+function next(){
+  if(!P.q.length)return finish();
+  P.cur=P.q.shift();P.ans=false;P.hint=false;
+  const w=W[P.cur];
+  document.getElementById('where').textContent=P.mode==='st'?`第 ${Math.floor(P.k/10)+1} 案 · 第 ${P.k%10+1} 站`:'錯題特訓';
+  document.getElementById('cnt').textContent=`No.${P.cur+1}`;
+  const z=document.getElementById('zh');z.textContent=w.zh;z.classList.remove('pop');void z.offsetWidth;z.classList.add('pop');
+  document.getElementById('hint').textContent='';
+  document.getElementById('face').src='img/det_think.webp';
+  if(ZC[w.zh]>1)showHint();
+  const fb=document.getElementById('fb');fb.className='fb';fb.innerHTML='';
+  const a=document.getElementById('ans');a.value='';a.disabled=false;
+  document.getElementById('go').textContent='送出';
+  document.getElementById('pg').style.width=(P.right/P.total*100)+'%';
+  try{a.focus()}catch(e){}
+}
+function diff(inp,en){const a=inp.toLowerCase();return en.split('').map((ch,i)=>a[i]===ch.toLowerCase()?esc(ch):`<span class="d">${esc(ch)}</span>`).join('')}
+function check(skip){
+  const a=document.getElementById('ans'),v=a.value.trim();
+  if(!skip&&!v){a.focus();return}
+  const w=W[P.cur],ok=!skip&&variants(w.en).has(norm(v));
+  P.ans=true;a.disabled=true;
+  if(ok){P.right++;if(P.mode==='rv'){S.wrong[P.cur]--;if(S.wrong[P.cur]<=0)delete S.wrong[P.cur]}}
+  else{P.miss++;P.q.push(P.cur);S.wrong[P.cur]=(S.wrong[P.cur]||0)+1}
+  save();
+  const can=speak(w.en);
+  document.getElementById('face').src=ok?'img/det_happy.webp':'img/det_wow.webp';
+  const fb=document.getElementById('fb');
+  fb.className='fb show pop '+(ok?'ok':'no');
+  fb.innerHTML=ok?`<div class="say">答對了！真厲害</div><div class="big">${esc(w.en)}</div>`
+   :`<div class="say">${skip?'沒關係，記起來！':'差一點點！'}</div><div class="big">${diff(v,w.en)}</div>${v?`<div class="yours">你寫的是：<s>${esc(v)}</s></div>`:''}<div class="note">這個字等一下會再出現一次</div>`;
+  fb.innerHTML+=`<div class="row" style="justify-content:center;margin-top:10px"><button class="btn2" id="again" type="button">再聽一次</button></div>${can?'':'<div class="note">這台裝置不支援發音，請換 Chrome 或 Safari。</div>'}`;
+  document.getElementById('again').onclick=()=>speak(w.en,1);
+  document.getElementById('go').textContent='下一題 →';
+  document.getElementById('pg').style.width=(P.right/P.total*100)+'%';
+  document.getElementById('go').focus();
+}
+function finish(){
+  if(P.mode==='rv'){app.innerHTML=`<div class="wrap" style="max-width:720px"><div class="story pop"><h2>特訓完成！</h2><p>這一輪你答錯 ${P.miss} 次。答對的字已經從錯題本移除。</p><div class="row"><button class="btn" id="a">再練一輪</button><button class="btn2" id="b">回錯題本</button></div></div></div>`;
+   document.getElementById('a').onclick=()=>start('rv');document.getElementById('b').onclick=wrongbook;return}
+  const k=P.k,c=Math.floor(k/10),was=caseDone(c),st=P.miss===0?3:P.miss<=2?2:1;
+  S.st[k]=Math.max(S.st[k]||0,st);save();
+  const now=caseDone(c);
+  app.innerHTML=`<div class="wrap" style="max-width:720px"><div class="story pop" style="text-align:center">
+  <div class="row win" style="justify-content:center"><img src="img/${now&&!was?'stamp':'puzzle'}.webp" alt="" class="${now&&!was?'pop2':''}"><img src="img/det_happy.webp" alt=""></div>
+  <h2 style="font-size:40px">第 ${k%10+1} 站通過！</h2><div class="stars" style="font-size:44px">${starStr(st)}</div>
+  <p>你拿到了一片線索拼圖。${P.miss?`這站錯了 ${P.miss} 次，已經記進錯題本。`:'一次都沒錯，太強了！'}</p>
+  ${now&&!was?`<div class="story" style="border-color:var(--sun);text-align:left"><b>破案了！</b> ${CASES[c].o}${c===11?'<img class="end" src="img/ending.webp" alt="怪盜脫下面具，原來是一隻斑馬"><div class="row win" style="justify-content:center"><img src="img/medal.webp" alt="單字大偵探勳章"></div>':''}</div>`:''}
+  <div class="row" style="justify-content:center">${k<119?`<button class="btn" id="nx">下一站 →</button>`:''}<button class="btn2" id="cv">回到案件</button></div></div></div>`;
+  const nx=document.getElementById('nx');if(nx)nx.onclick=()=>{if(Math.floor((k+1)/10)!==c)caseView(c+1);else start('st',k+1)};
+  document.getElementById('cv').onclick=()=>caseView(c);
+}
+function wrongbook(){
+  const ks=Object.keys(S.wrong).map(Number).sort((a,b)=>S.wrong[b]-S.wrong[a]);
+  app.innerHTML=`<div class="wrap" style="max-width:720px"><button class="btn2" id="bk">← 回到地圖</button>
+  <h2 style="font-size:40px;margin-top:14px">錯題本</h2>
+  <p class="note">寫錯或跳過的字會記在這裡，在特訓裡答對一次就減少一次。</p>
+  ${ks.length?`<button class="btn" id="go">開始錯題特訓（${Math.min(20,ks.length)} 題）</button>`:'<div class="story">目前沒有錯題，繼續加油！</div>'}
+  <div class="list">${ks.map(k=>`<div class="li"><span style="flex:1"><span class="en">${esc(W[k].en)}</span><br><span class="note">${esc(W[k].zh)}</span></span><span class="c">錯 ${S.wrong[k]} 次</span><button class="btn2" data-k="${k}" aria-label="聽發音">聽</button></div>`).join('')}</div></div>`;
+  document.getElementById('bk').onclick=home;
+  const g=document.getElementById('go');if(g)g.onclick=()=>start('rv');
+  app.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>speak(W[+b.dataset.k].en,1));
+  scrollTo(0,0);
+}
+function settings(){
+  const seg=(id,opts,val)=>`<div class="seg" id="${id}">${opts.map(([v,l])=>`<button data-v="${v}" class="${v==val?'on':''}">${l}</button>`).join('')}</div>`;
+  app.innerHTML=`<div class="wrap" style="max-width:720px"><button class="btn2" id="bk">← 回到地圖</button>
+  <div class="panel"><div><b>每題念幾次</b>${seg('tm',[[1,'1 次'],[2,'2 次']],S.times)}</div>
+  <div><b>念的速度</b>${seg('rt',[[.65,'很慢'],[.8,'慢'],[.95,'正常']],S.rate)}</div>
+  <div class="row"><button class="btn2" id="test">試聽：airplane</button></div>
+  <div><b>家長模式</b><p class="note">打開後所有案件和車站都能直接選，方便考前挑範圍練習。</p>${seg('al',[[0,'關'],[1,'開']],S.all?1:0)}</div>
+  <div><b>重設進度</b><p class="note">會清除星星、線索和錯題本。</p><button class="btn2" id="rs">清除全部進度</button></div></div></div>`;
+  const bind=(id,f)=>document.querySelectorAll('#'+id+' button').forEach(b=>b.onclick=()=>{f(+b.dataset.v);save();settings()});
+  bind('tm',v=>S.times=v);bind('rt',v=>S.rate=v);bind('al',v=>S.all=!!v);
+  document.getElementById('test').onclick=()=>speak('airplane');
+  document.getElementById('bk').onclick=home;
+  let arm=false;const rs=document.getElementById('rs');
+  rs.onclick=()=>{if(!arm){arm=true;rs.textContent='再按一次確認清除';return}S.st={};S.wrong={};save();home()};
+}
+document.getElementById('home').onclick=home;
+document.getElementById('wb').onclick=wrongbook;
+document.getElementById('set').onclick=settings;
+home();
+}
+</script>
+</body>
+</html>
